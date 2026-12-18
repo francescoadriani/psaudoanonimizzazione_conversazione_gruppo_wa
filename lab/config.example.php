@@ -1,0 +1,7 @@
+<?php
+return [
+    'APP_PASSWORD' => 'SET_UNA_PASSWORD_LOCALE',
+    'OPENWA_BASE_URL' => 'http://localhost:2785/api',
+    'OPENWA_SESSION_ID' => 'INSERISCI_UUID_SESSIONE',
+    'OPENWA_API_KEY' => 'INSERISCI_CHIAVE_VIEWER',
+];

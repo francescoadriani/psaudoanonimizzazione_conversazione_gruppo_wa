@@ -1,0 +1,16 @@
+services:
+  lab:
+    build:
+      context: ./lab
+      dockerfile: Dockerfile
+    container_name: pseudo-lab-5pagine
+    restart: unless-stopped
+    env_file:
+      - ./lab/.env.lab
+    environment:
+      OPENWA_BASE_URL: http://openwa:2785/api
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      openwa:
+        condition: service_healthy
