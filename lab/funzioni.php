@@ -48,7 +48,7 @@ function normalizza_chiamata(array $c): array
     $base = rtrim(trim((string)($c['base_url'] ?? '')), '/');
     $sid = trim((string)($c['session_id'] ?? ''));
     $percorso = trim((string)($c['percorso'] ?? ''));
-    if ($base === '' || $sid === '' || $percorso === '') throw new RuntimeException('Chiamata incompleta: servono base URL, UUID sessione e percorso.');
+    if ($base === '' || $sid === '' || $percorso === '') throw new RuntimeException('Chiamata incompleta: servono base URL (OPENWA_BASE_URL), UUID sessione (OPENWA_SESSION_ID) e percorso.');
     if ($percorso[0] !== '/') $percorso = '/' . $percorso;
     $metodo = strtoupper(trim((string)($c['metodo'] ?? 'GET')));
     if ($metodo !== 'GET') throw new RuntimeException('In questo laboratorio sono ammesse solo chiamate GET.');
@@ -159,12 +159,12 @@ function render_builder(array $chiamata, ?array $esito, string $action, array $h
     <?= $extra ?>
     <?= $prependHtml ?>
     <div class="call-grid">
-      <label>Metodo<input name="metodo" value="GET" readonly></label>
-      <label>Base URL<input name="base_url" required value="<?= h((string)$chiamata['base_url']) ?>"></label>
-      <label>UUID sessione<input name="session_id" required value="<?= h((string)$chiamata['session_id']) ?>"></label>
+      <label>Metodo (GET)<input name="metodo" value="GET" readonly></label>
+      <label>Base URL (OPENWA_BASE_URL)<input name="base_url" required value="<?= h((string)$chiamata['base_url']) ?>"></label>
+      <label>UUID sessione (OPENWA_SESSION_ID)<input name="session_id" required value="<?= h((string)$chiamata['session_id']) ?>"></label>
       <label>Percorso<input name="percorso" required placeholder="/groups" value="<?= h((string)$chiamata['percorso']) ?>"></label>
       <label>Parametri query<input name="query" placeholder="limit=1000&amp;offset=0" value="<?= h((string)$chiamata['query']) ?>"></label>
-      <label>Header<input value="X-API-Key: configurata in config.php" readonly></label>
+      <label>Header X-API-Key (da OPENWA_API_KEY)<input value="X-API-Key: configurata in .env.lab / config.php" readonly></label>
     </div>
     <p class="small">URL composto: <code><?= h($url) ?></code></p>
     <button type="submit" name="esegui" value="1">Esegui chiamata</button>

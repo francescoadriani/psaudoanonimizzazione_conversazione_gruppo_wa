@@ -1,6 +1,6 @@
 # README-lab — OpenWA + mini-app PHP a 5 pagine
 
-Questa repository contiene **OpenWA** (fork del progetto upstream) e la cartella `lab/` con una mini-app PHP a 5 pagine collegate da form POST classici. Ogni pagina permette di comporre ed eseguire una chiamata GET (metodo, base URL, UUID sessione, percorso, parametri query), mostra la risposta grezza in una casella di testo e passa alla pagina successiva la chiamata funzionante in un campo hidden JSON `chiamata`.
+Questa repository contiene **OpenWA** (fork del progetto upstream) e la cartella `lab/` con una mini-app PHP a 5 pagine collegate da form POST classici. Ogni pagina permette di comporre ed eseguire una chiamata GET (metodo, base URL `OPENWA_BASE_URL`, UUID sessione `OPENWA_SESSION_ID`, percorso, parametri query), mostra la risposta grezza in una casella di testo e passa alla pagina successiva la chiamata funzionante in un campo hidden JSON `chiamata`.
 
 ## Prerequisiti
 
@@ -19,7 +19,7 @@ Copia il modello (il file risultante è ignorato da Git):
 Copy-Item lab\.env.lab.example lab\.env.lab
 ```
 
-Dentro `lab/.env.lab` imposta:
+Dentro `lab/.env.lab` imposta (stesse chiavi usate dalle pagine):
 
 ```ini
 APP_PASSWORD=una_password_locale_lunga
@@ -43,8 +43,8 @@ docker ps
 
 1. Apri `http://127.0.0.1:2785`.
 2. Recupera la chiave amministrativa iniziale (se primo avvio): `docker exec openwa-api cat /app/data/.api-key`. Non condividerla.
-3. Crea una sessione WhatsApp di prova, collegala con il QR dal numero di prova, attendi lo stato `ready` e copia l'UUID sessione.
-4. In **API Keys** crea una chiave **Viewer** limitata alla sessione e copia la stringa completa solo in `lab/.env.lab`.
+3. Crea una sessione WhatsApp di prova, collegala con il QR dal numero di prova, attendi lo stato `ready` e copia l'UUID sessione (`OPENWA_SESSION_ID`).
+4. In **API Keys** crea una chiave **Viewer** (`OPENWA_API_KEY`) limitata alla sessione e copia la stringa completa solo in `lab/.env.lab`.
 
 ### 4. Riavviare la lab con i valori locali
 
@@ -61,7 +61,7 @@ curl.exe -sS http://127.0.0.1:2785/api/health/ready
 ```
 
 - `lab/.env.lab` e `lab/config.php` non vanno committati.
-- La chiave API è aggiunta lato server nell'header `X-API-Key` (`lab/funzioni.php` → `esegui_chiamata`) e non viene mai inserita nei campi o negli hidden field.
+- La chiave API (`OPENWA_API_KEY`) è aggiunta lato server nell'header `X-API-Key` (`lab/funzioni.php` → `esegui_chiamata`) e non viene mai inserita nei campi o negli hidden field.
 
 ## Flusso delle 5 pagine
 
@@ -75,7 +75,7 @@ curl.exe -sS http://127.0.0.1:2785/api/health/ready
 
 In ogni pagina sono presenti:
 
-- i **campi della chiamata**: `Metodo` (GET), `Base URL`, `UUID sessione`, `Percorso`, `Parametri query`;
+- i **campi della chiamata**: `Metodo` (GET), `Base URL` (`OPENWA_BASE_URL`), `UUID sessione` (`OPENWA_SESSION_ID`), `Percorso`, `Parametri query`; header `X-API-Key` da `OPENWA_API_KEY` lato server;
 - l'**anteprima dell'URL composto**;
 - `Status HTTP` e `<textarea readonly>` con la **risposta grezza (JSON)**;
 - componenti specifici: elenco gruppi, tabella di pseudonimizzazione, chat in stile WhatsApp, textarea per il testo con placeholder.

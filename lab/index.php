@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $prepend = '';
 if (!$autenticato) {
-    $prepend = '<label>Password locale<input type="password" name="password" required autocomplete="current-password"></label>';
+    $prepend = '<label>Password locale (APP_PASSWORD)<input type="password" name="password" required autocomplete="current-password"></label>';
 }
 ?><!doctype html>
 <html lang="it">
@@ -51,7 +51,7 @@ if (!$autenticato) {
   <header><strong>1. Accesso</strong><span class="small">index.php</span></header>
   <h1>Mini-app OpenWA a 5 pagine</h1>
   <?php if ($errore !== ''): ?><p class="error"><?= h($errore) ?></p><?php endif; ?>
-  <p class="notice">Inserisci la password locale e osserva la chiamata di elenco gruppi composta con le API della guida. Ogni pagina mostra la risposta grezza e passa la chiamata funzionante alla pagina successiva.</p>
+  <p class="notice">Inserisci la password locale (<code>APP_PASSWORD</code>) e osserva la chiamata di elenco gruppi composta con le API della guida. I campi usano le stesse chiavi di <code>.env.lab</code>: <code>OPENWA_BASE_URL</code>, <code>OPENWA_SESSION_ID</code>, <code>OPENWA_API_KEY</code> (lato server). Ogni pagina mostra la risposta grezza e passa la chiamata funzionante alla pagina successiva.</p>
   <?= render_builder($chiamata, $esito, 'index.php', [], $prepend) ?>
   <?php if ($esito !== null && $autenticato): ?>
   <section class="card">
