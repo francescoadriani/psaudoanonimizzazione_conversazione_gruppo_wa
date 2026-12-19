@@ -104,7 +104,7 @@ Riferimenti interni alla repo:
 
 - [`lab/README.md`](lab/README.md) — dettaglio tecnico delle pagine, campi e chiamate.
 - [`docker-compose.lab.yml`](docker-compose.lab.yml) e [`docker-compose.dev.yml`](docker-compose.dev.yml) — stack OpenWA + lab.
-- Documentazione OpenWA: [`README.md`](README.md), `docs/06-api-specification.md`, `docs/07-api-collection.md`.
+- Documentazione OpenWA: [`README.openwa.md`](README.openwa.md), `docs/06-api-specification.md`, `docs/07-api-collection.md`.
 
 Guide didattiche dell'attività (nella repository principale `pseudoanonimizzazione-gruppo-wa/materiali/attivita-repo-unica/`):
 
