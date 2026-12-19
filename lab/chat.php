@@ -15,6 +15,11 @@ $group_id = trim((string)($_POST['group_id'] ?? ''));
 $esito = esegui_chiamata($chiamata, (string)$config['OPENWA_API_KEY']);
 $messaggi = ($esito['status'] >= 200 && $esito['status'] < 300) ? estrai_messaggi($esito['json']) : [];
 $tabellaJson = (string)json_encode($tabella, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$limiteRichiesto = null;
+if (preg_match('/(?:^|&)limit=(\d+)/', (string)$chiamata['query'], $mm)) $limiteRichiesto = (int)$mm[1];
+$fallbackLimit = $limiteRichiesto !== null && $limiteRichiesto > 0 ? $limiteRichiesto : 50;
+$fallbackQuery = 'chatId=' . rawurlencode($group_id !== '' ? $group_id : '<groupId>') . '&limit=' . $fallbackLimit . '&offset=0&inlineMedia=false';
+$limiteOltreSenzaDeep = $limiteRichiesto !== null && $limiteRichiesto > 100 && stripos((string)$chiamata['query'], 'deep=true') === false;
 ?><!doctype html>
 <html lang="it">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>4. Chat pseudonimizzata</title><link rel="stylesheet" href="stile.css"></head>
@@ -26,7 +31,12 @@ $tabellaJson = (string)json_encode($tabella, JSON_UNESCAPED_UNICODE | JSON_UNESC
 
   <section class="card">
     <h2>Messaggi</h2>
-    <p class="small">Se la rotta <code>history</code> non è disponibile, modifica i campi in alto: percorso <code>/messages</code>, query <code>chatId=&lt;groupId&gt;&amp;limit=50&amp;offset=0&amp;inlineMedia=false</code> e riesegui.</p>
+    <p class="small">Messaggi restituiti da OpenWA: <strong><?= count($messaggi) ?></strong><?= $limiteRichiesto !== null ? ' (limite richiesto nella query: <strong>' . (int)$limiteRichiesto . '</strong>)' : '' ?>.</p>
+    <?php if ($limiteOltreSenzaDeep): ?>
+    <p class="notice">Hai richiesto più di 100 messaggi senza <code>deep=true</code>: OpenWA limita la richiesta a 100. Per oltre 100 usa nella query anche <code>deep=true</code> (massimo 2000).</p>
+    <?php endif; ?>
+    <p class="small">La rotta <code>history</code> restituisce solo i messaggi che OpenWA riesce a recuperare dal client WhatsApp: se aumenti il limite ma il numero resta uguale, quel gruppo non ha altri messaggi recuperabili con questa chiamata.</p>
+    <p class="small">Se la rotta <code>history</code> non è disponibile, imposta <strong>Percorso</strong> <code>/messages</code> e <strong>Parametri query</strong> <code><?= h($fallbackQuery) ?></code> (stesso limit dei campi), poi premi <strong>Esegui chiamata</strong>: l'URL composto si aggiorna di conseguenza.</p>
     <div class="wa-chat">
       <?php foreach ($messaggi as $m):
         $out = !empty($m['fromMe']);
