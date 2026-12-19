@@ -20,6 +20,7 @@ if (preg_match('/(?:^|&)limit=(\d+)/', (string)$chiamata['query'], $mm)) $limite
 $fallbackLimit = $limiteRichiesto !== null && $limiteRichiesto > 0 ? $limiteRichiesto : 50;
 $fallbackQuery = 'chatId=' . rawurlencode($group_id !== '' ? $group_id : '<groupId>') . '&limit=' . $fallbackLimit . '&offset=0&inlineMedia=false';
 $limiteOltreSenzaDeep = $limiteRichiesto !== null && $limiteRichiesto > 100 && stripos((string)$chiamata['query'], 'deep=true') === false;
+$chiamataGruppi = chiamata_predefinita($config, '/groups', 'limit=1000&offset=0');
 ?><!doctype html>
 <html lang="it">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>4. Chat pseudonimizzata</title><link rel="stylesheet" href="stile.css"></head>
@@ -59,6 +60,10 @@ $limiteOltreSenzaDeep = $limiteRichiesto !== null && $limiteRichiesto > 100 && s
       <?php endforeach; ?>
       <?php if (!$messaggi): ?><p class="small">Nessun messaggio disponibile: controlla la chiamata e la risposta grezza in alto.</p><?php endif; ?>
     </div>
+    <form method="post" action="gruppi.php">
+      <input type="hidden" name="chiamata" value="<?= chiamata_a_campo($chiamataGruppi) ?>">
+      <button type="submit" class="secondary">Torna indietro e scegli un altro gruppo</button>
+    </form>
   </section>
 
   <section class="card">

@@ -16,8 +16,8 @@ if ($group_id === '' && preg_match('#^/groups/([^/?]+)#', (string)$chiamata['per
 }
 if ($group_id === '') pagina_errore('Gruppo mancante.', 'gruppi.php');
 
-$metodo = (string)($_POST['metodo'] ?? 'random');
-if (!in_array($metodo, ['contatore', 'hash', 'random'], true)) $metodo = 'random';
+$metodo = (string)($_POST['metodo'] ?? 'contatore');
+if (!in_array($metodo, ['contatore', 'hash', 'random'], true)) $metodo = 'contatore';
 
 $esito = esegui_chiamata($chiamata, (string)$config['OPENWA_API_KEY']);
 $partecipanti = ($esito['status'] >= 200 && $esito['status'] < 300) ? estrai_partecipanti($esito['json']) : [];
@@ -127,12 +127,13 @@ $chiamataGruppi = chiamata_predefinita($config, '/groups', 'limit=1000&offset=0'
 
   <section class="card">
     <h2>Rigenera la tabella</h2>
+    <p class="notice">Il metodo iniziale è <strong>M1 contatore</strong>: cambia metodo nella tendina e premi <strong>Rigenera tabella</strong> per vedere che cosa cambia nei placeholder e ragiona su quale metodo sia il migliore.</p>
     <form method="post" action="contatti.php">
       <input type="hidden" name="group_id" value="<?= h($group_id) ?>">
       <input type="hidden" name="chiamata" value="<?= chiamata_a_campo($chiamata) ?>">
       <label>Metodo placeholder
         <select name="metodo">
-          <option value="contatore"<?= $metodo === 'contatore' ? ' selected' : '' ?>>M1 contatore</option>
+          <option value="contatore"<?= $metodo === 'contatore' ? ' selected' : '' ?>>M1 contatore (iniziale)</option>
           <option value="hash"<?= $metodo === 'hash' ? ' selected' : '' ?>>M2 hash deterministico</option>
           <option value="random"<?= $metodo === 'random' ? ' selected' : '' ?>>M3 random_bytes</option>
         </select>
