@@ -99,6 +99,62 @@ Tutte le chiamate sono `GET` e richiedono l'header `X-API-Key` (aggiunto lato se
 
 Documentazione API completa: `docs/06-api-specification.md`, `docs/07-api-collection.md`, Swagger su `http://127.0.0.1:2785/api/docs`.
 
+## Utilizzo di YARC per provare le API
+
+**YARC** (Yet Another REST Client) è il client REST per browser usato in aula; va bene anche un client equivalente. Prima di aprire YARC verifica che OpenWA sia attivo (`http://127.0.0.1:2785`), la sessione sia `ready` e di avere l'UUID sessione e una API key **Viewer** (o admin per `GET /api/sessions`).
+
+### Cosa impostare in YARC
+
+Nella schermata di YARC compila i campi così:
+
+| Campo YARC | Cosa inserire |
+| --- | --- |
+| **Method / Comando** | `GET` per tutte le chiamate di questa lab (maiuscolo) |
+| **URL / URI** | l'URI completo riportato nella tabella sotto, sostituendo `<...>` con UUID, ID gruppo/contatto o LID reali; esempio base: `http://127.0.0.1:2785/api` |
+| **Headers** | aggiungi una riga con Key `X-API-Key` e Value `<tua chiave Viewer>` (tranne per `health/ready` e per `GET /api/sessions` con chiave admin). Non mettere la chiave nell'URI |
+| **Body / Payload** | **vuoto / nessuno (None)**: tutte le chiamate sono `GET` e non hanno body |
+| **Send** | premi Send e leggi **Status** e **Response body**; confronta con la colonna «Codice e corpo atteso» |
+
+Regole pratiche:
+
+- Copia la chiave dalla dashboard solo in locale e non salvarla in screenshot, chat o file versionati; se usi il client come estensione browser, evita di lasciare la chiave salvata nella cronologia condivisa.
+- Se l'UUID o l'ID gruppo/contatto contengono `@` o caratteri speciali, YARC di solito li accetta così come sono; in caso di errore prova la codifica URL (`@` → `%40`).
+- Ogni risposta è JSON grezzo; `timestamp` dei messaggi è in secondi epoch.
+- `401` = chiave mancante/errata; `403` = chiave non autorizzata alla sessione; `404` = UUID/groupId/contatto errato; `501` sulla rotta `history` = engine non supportato → usa il fallback.
+
+### Chiamate da provare in YARC
+
+| # | Scopo | Method / Comando | URI | Header | Payload | Codice e corpo atteso |
+| --- | --- | --- | --- | --- | --- | --- |
+| Y0 | Gateway pronto | `GET` | `http://127.0.0.1:2785/api/health/ready` | nessuno | nessuno | `200` oggetto con `status` e `details` |
+| Y1a | Elenco sessioni (per trovare l'UUID) | `GET` | `http://127.0.0.1:2785/api/sessions` | `X-API-Key: <CHIAVE_ADMIN>` | nessuno | `200` array di sessioni con `id`, `name`, `status`, ... |
+| Y1b | Stato sessione | `GET` | `http://127.0.0.1:2785/api/sessions/<SESSION_ID>` | `X-API-Key: <VIEWER>` | nessuno | `200` oggetto con `id`, `name`, `status` (`ready`), ... |
+| Y2 | Elenco gruppi | `GET` | `http://127.0.0.1:2785/api/sessions/<SESSION_ID>/groups?limit=1000&offset=0` | `X-API-Key: <VIEWER>` | nessuno | `200` array di `{ "id": "<...>@g.us", "name": "...", "linkedParentJID": null }` |
+| Y3 | Dettagli gruppo e partecipanti | `GET` | `http://127.0.0.1:2785/api/sessions/<SESSION_ID>/groups/<GROUP_ID>` | `X-API-Key: <VIEWER>` | nessuno | `200` oggetto con `id`, `name`, `participants: [{ "id", "number", "isAdmin", "isSuperAdmin" }]` |
+| Y4 | Contatto | `GET` | `http://127.0.0.1:2785/api/sessions/<SESSION_ID>/contacts/<CONTACT_ID>` | `X-API-Key: <VIEWER>` | nessuno | `200` `{ "id", "pushName", "number", "isMyContact", "isBlocked" }`; `404` se assente |
+| Y5 | Telefono da LID | `GET` | `http://127.0.0.1:2785/api/sessions/<SESSION_ID>/contacts/<LID>@lid/phone` | `X-API-Key: <VIEWER>` | nessuno | `200` `{ "contactId": "<LID>@lid", "phone": "<cifre>" }` oppure `phone: null` |
+| Y6 | Messaggi del gruppo (history live) | `GET` | `http://127.0.0.1:2785/api/sessions/<SESSION_ID>/messages/<GROUP_ID>/history?limit=20` | `X-API-Key: <VIEWER>` | nessuno | `200` array di messaggi con `author`, `body`, `timestamp`, `fromMe`, `type`, `contact.pushName`; `501` possibile su Baileys |
+| Y7 | Fallback messaggi persistiti | `GET` | `http://127.0.0.1:2785/api/sessions/<SESSION_ID>/messages?chatId=<GROUP_ID>&limit=20&offset=0&inlineMedia=false` | `X-API-Key: <VIEWER>` | nessuno | `200` `{ "messages": [ { "author", "body", "type", "direction", "timestamp", ... } ], "total": N }` |
+
+Esempio completo per Y2 in YARC:
+
+- **Method / Comando:** `GET`
+- **URL / URI:** `http://127.0.0.1:2785/api/sessions/<SESSION_ID>/groups?limit=1000&offset=0`
+- **Headers:** `X-API-Key` = `<VIEWER>`
+- **Body / Payload:** vuoto
+
+Equivalente con `curl.exe` (Windows PowerShell) per confronto:
+
+```powershell
+curl.exe -sS -H "X-API-Key: <VIEWER>" "http://127.0.0.1:2785/api/sessions/<SESSION_ID>/groups?limit=1000&offset=0"
+```
+
+Suggerimenti per leggere le risposte in YARC:
+
+- In Y6 `author` può essere un `@lid` (es. `134827630194899@lid`) e nel `body` le menzioni possono essere `@<cifre>` (LID numerico): risolvile con Y5 e abbinale al numero in tabella.
+- Il campo `contact.pushName` di Y6 può fornire il nome visualizzato quando la tabella lo ha vuoto; il prefisso `~` mostrato da WhatsApp per i contatti non salvati non fa parte del pushName dell'API.
+- Non usare mai rotte `POST`/`DELETE` o `send-*` in questa attività: la lab effettua solo letture.
+
 ## Struttura della repository
 
 ```text
